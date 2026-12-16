@@ -214,7 +214,7 @@ export const GeminiEngineModal: React.FC<GeminiEngineModalProps> = ({
                   <div>
                     <div className="text-xs font-semibold">Gemini Decision 2 Fusion</div>
                     <div className="text-[11px]" style={{ color: "var(--text-muted)" }}>
-                      Zero output tokens · calibrated 18-question diagnostic priors
+                      Zero output tokens · full [0, 1] calibrated 18-question diagnostic priors
                     </div>
                   </div>
                   <input

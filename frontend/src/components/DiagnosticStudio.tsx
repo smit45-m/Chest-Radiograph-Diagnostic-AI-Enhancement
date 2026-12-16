@@ -1053,7 +1053,7 @@ export const DiagnosticStudio: React.FC<DiagnosticStudioProps> = ({
                   style={{ color: "var(--text-muted)" }}
                 >
                   <Sparkles className="h-3 w-3" style={{ color: "var(--accent-clinical)" }} />
-                  <span>Gemini Fused</span>
+                  <span>Decision 2 Fused</span>
                 </span>
               )}
             </div>

@@ -1034,7 +1034,7 @@ export const RecordsAndEvaluationsPage: React.FC<RecordsAndEvaluationsPageProps>
                           val: `${Math.round(evaluations?.latency_sla?.avg_core_gpu_ms ?? 0)} ms`,
                         },
                         {
-                          label: "Avg Decision API",
+                          label: "Avg Decision 2 API",
                           val: `${Math.round(evaluations?.latency_sla?.avg_decision_2_ms ?? evaluations?.latency_sla?.avg_decision_1_ms ?? 0)} ms`,
                         },
                         {

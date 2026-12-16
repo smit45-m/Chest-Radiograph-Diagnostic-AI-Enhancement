@@ -135,8 +135,9 @@ class ClinicalEnsemble:
         "resnet50_512": {"weight": 0.18, "alpha": 0.88, "beta": 1.25, "temp": 1.08},
     }
 
-    # Gentle Platt / temperature calibration for Gemini Decision 2's full-range [0, 1] `noul` probabilities
-    GEMINI_CAL_CENTER: float = 0.45
+    # Prevalence-aligned Platt calibration for Gemini Decision 2's full-range [0, 1] `noul` probabilities
+    # (Decision 2 outputs sharp low probabilities on negatives and lower raw priors on subtle positives)
+    GEMINI_CAL_CENTER: float = 0.32
     GEMINI_CAL_SLOPE: float = 1.15
 
     def __init__(

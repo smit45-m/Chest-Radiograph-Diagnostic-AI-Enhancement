@@ -32,7 +32,7 @@ interface TopHeaderProps {
 const STAGE_LABELS: Record<AnalysisStage, string> = {
   idle: "Ready",
   vision: "Scanning X-ray...",
-  consensus: "Gemini Consensus...",
+  consensus: "Decision 2 Consensus...",
   report: "Drafting ACR Report...",
 };
 

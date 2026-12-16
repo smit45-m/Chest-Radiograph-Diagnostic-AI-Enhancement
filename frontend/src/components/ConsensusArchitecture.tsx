@@ -528,7 +528,7 @@ export const ConsensusArchitecture: React.FC<ConsensusArchitectureProps> = ({
                     {hasRadDino && (
                       <th className="px-2 py-3 text-right font-medium">RAD-DINO</th>
                     )}
-                    <th className="px-2 py-3 text-right font-medium">Gemini AI</th>
+                    <th className="px-2 py-3 text-right font-medium">Decision 2</th>
                     <th className="py-3 pl-2 text-right font-medium">Consensus</th>
                   </tr>
                 </thead>

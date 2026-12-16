@@ -84,12 +84,12 @@ Trained strictly via **5-fold `GroupKFold` by `patient_id`** (`2,400` train/val 
 
 | Metric | Value |
 |---|---|
-| **Overall Accuracy** (`84` pathology checks across `6` clinical cases) | **94.05%** |
-| **Specificity / Precision / Recall / F1-Score** | **97.33%** / **75.00%** / **66.67%** / **0.7059** |
-| **Micro ROC-AUC / Macro ROC-AUC / Brier Error** | **0.8726** / **0.8500** / **0.0681** |
-| **Core GPU Vision (4 CNNs + RAD-DINO ViT-518 + PSPNet + Grad-CAM++)** | **648.2 ms** (`Grad-CAM++: 51.5 ms`) |
-| **Gemini Decision 2 (Decisions API) Latency / Active Rate** | **832.6 ms** baseline (`6/6` active, `0` output tokens; re-run `run_full_evaluation.py` to refresh Decision 2 timings) |
-| **Gemini 3.5 Flash-Lite Report & Dictation Latency / Live Rate** | **5.86 s** (`6/6` real condition-specific transcripts) |
+| **Overall Accuracy** (`84` pathology checks across `6` clinical cases) | **92.86%** (`0.50` balanced) / **94.05%** (`0.35` screening) |
+| **Specificity / Precision / Recall / F1-Score** | **97.33%** / **71.43%** / **55.56%** / **0.6250** (`0.50`) · **97.33%** / **75.00%** / **66.67%** / **0.7059** (`0.35`) |
+| **Micro ROC-AUC / Brier Error / ECE** | **0.8741** / **0.0684** / **0.0901** |
+| **Gemini Decision 2 Standalone (`gemini-decision-2`)** | **89.29%** Acc · **96.00%** Spec · **0.0998** Brier · **0.1122** ECE (`6/6` active, `1542.7 ms` avg, `0` output tokens) |
+| **Core GPU Vision (4 CNNs + RAD-DINO ViT-518 + PSPNet + Grad-CAM++)** | **1013.2 ms** (`Grad-CAM++: 137.6 ms`) |
+| **Live AI Report & Dictation Latency / Active Rate** | **8.00 s** (`6/6` real condition-specific transcripts) |
 | **Repeat / Sample Switch (SHA-256 LRU Cache)** | **`<15 ms`** |
 
 ---

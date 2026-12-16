@@ -295,7 +295,7 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
                     className="h-3.5 w-3.5 shrink-0"
                     style={{ color: geminiReady ? "var(--accent-clinical)" : "var(--text-muted)" }}
                   />
-                  <span className="truncate">{geminiReady ? "Gemini AI" : "Connect AI"}</span>
+                  <span className="truncate">{geminiReady ? "Gemini Decision 2" : "Connect AI"}</span>
                 </div>
                 <div
                   className="mt-0.5 truncate font-mono-tech text-[10px]"
