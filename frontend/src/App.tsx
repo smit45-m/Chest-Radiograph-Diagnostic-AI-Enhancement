@@ -281,7 +281,7 @@ export default function App() {
             sampleId: studyId,
           },
           (stage, partial) => {
-            // Immediately render Vision + Grad-CAM++ + CTR in <400ms while Decision 1 & ACR Report run!
+            // Immediately render Vision + Grad-CAM++ + CTR in <400ms while Decision 2 & ACR Report run!
             setPredictionData((prev) => ({
               study_id: prev?.study_id ?? null,
               user_id: prev?.user_id ?? null,

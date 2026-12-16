@@ -2,7 +2,7 @@
 - Asymmetric Loss & Focal Loss
 - ThoracicTransferModel (GeM pooling + Multi-Sample Dropout) & TemperatureScaler
 - Grad-CAM++ transparent RGBA PNG + hotspot bbox & anatomical zone localization
-- Gemini Decision 1 Decisions API response parser + graceful no-key fallback
+- Gemini Decision 2 Decisions API response parser + graceful no-key fallback
 - Batch STAT Triage, Gemini Copilot, AI Config, and On-Demand Report Synthesis endpoints
 """
 
@@ -23,7 +23,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from api.main import app
-from cxr.ai.gemini_engine import GeminiDecision1Client
+from cxr.ai.gemini_engine import GeminiDecision2Client, _normalize_decision_model_id
 from cxr.constants import NUM_CLASSES, PATHOLOGIES
 from cxr.interpret.gradcam import (
     GradCAMPlusPlus,
@@ -79,11 +79,16 @@ def test_gradcam_plusplus_and_hotspot_metadata(model, sample_image_tensor):
     assert isinstance(meta["anatomical_zone"], str) and len(meta["anatomical_zone"]) > 0
 
 
-def test_gemini_decision_1_parser_and_offline_graceful():
-    client = GeminiDecision1Client(api_key="")
+def test_gemini_decision_2_parser_and_offline_graceful():
+    client = GeminiDecision2Client(api_key="")
+    assert client.model == "gemini-decision-2"
+    assert _normalize_decision_model_id("gemini-decision-1") == "gemini-decision-2"
+    assert _normalize_decision_model_id("") == "gemini-decision-2"
+
     res_no_key = client.evaluate(b"fake_bytes")
     assert res_no_key["active"] is False
     assert res_no_key["status"] == "no_api_key"
+    assert res_no_key["model"] == "gemini-decision-2"
 
     # Verify official v1beta Decisions API question schema (score criteria is ordered list!)
     qs = client.build_questions()
@@ -98,24 +103,36 @@ def test_gemini_decision_1_parser_and_offline_graceful():
     assert blocks[0]["type"] == "text"
     assert blocks[1]["type"] == "image" and blocks[1]["mime_type"] == "image/jpeg"
 
-    # Test structured parsing of a simulated Gemini Decision 1 v1beta response
+    # Test structured parsing of a simulated Gemini Decision 2 v1beta response,
+    # including full [0, 1] `noul` range (e.g. 0.004, 0.997) and spread-aware `score` confidence.
     mock_answers = {
-        "is_valid_cxr": {"noul": 0.98, "confidence": 0.96},
+        "is_valid_cxr": {"noul": 0.997, "confidence": 0.997},
         "triage_acuity": {"choice": "STAT_CRITICAL", "probabilities": {"STAT_CRITICAL": 0.89}},
         "projection_view": {"choice": "PA_UPRIGHT"},
-        "image_quality": {"score": 4.6},
-        "path_Pneumothorax": {"noul": 0.91, "confidence": 0.93},
-        "path_Cardiomegaly": {"noul": 0.12, "confidence": 0.88},
+        "image_quality": {"score": 4.6, "confidence": 0.84},
+        "path_Pneumothorax": {"noul": 0.996, "confidence": 0.996},
+        "path_Cardiomegaly": {"noul": 0.004, "confidence": 0.996},
     }
-    parsed = client._parse_decision_response(mock_answers, latency_ms=184.2, transport="rest")
+    parsed = client._parse_decision_response(mock_answers, latency_ms=148.2, transport="rest")
     assert parsed["active"] is True
+    assert parsed["model"] == "gemini-decision-2"
     assert parsed["output_tokens"] == 0
     assert parsed["is_valid_cxr"] is True
+    assert parsed["valid_cxr_probability"] == pytest.approx(0.997, abs=1e-4)
     assert parsed["triage_acuity"] == "STAT_CRITICAL"
     assert parsed["projection_view"] == "PA_UPRIGHT"
     assert parsed["image_quality_score"] == 4.6
-    assert parsed["pathology_scores"]["Pneumothorax"] == pytest.approx(0.91, abs=1e-3)
-    assert parsed["pathology_scores"]["Cardiomegaly"] == pytest.approx(0.12, abs=1e-3)
+    assert parsed["image_quality_confidence"] == pytest.approx(0.84, abs=1e-4)
+    assert parsed["pathology_scores"]["Pneumothorax"] == pytest.approx(0.996, abs=1e-4)
+    assert parsed["pathology_scores"]["Cardiomegaly"] == pytest.approx(0.004, abs=1e-4)
+
+    # Verify ensemble calibration remains numerically bounded at full [0, 1] Decision 2 endpoints
+    from cxr.models.ensemble import ClinicalEnsemble
+
+    cal_zero = ClinicalEnsemble.calibrate_gemini_probability(0.0)
+    cal_one = ClinicalEnsemble.calibrate_gemini_probability(1.0)
+    assert 0.0 < cal_zero < 0.05
+    assert 0.95 < cal_one < 1.0
 
 
 def test_v4_api_endpoints_batch_copilot_config_and_synthesize():

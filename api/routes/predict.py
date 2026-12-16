@@ -302,7 +302,7 @@ async def predict(
     file: UploadFile = File(..., description="Chest X-ray image (JPEG/PNG/WEBP/DICOM)"),
     threshold: float = Form(0.50, description="Pathology detection threshold"),
     tta: bool = Form(True, description="Enable fast 2-view non-chiral Test-Time Augmentation"),
-    use_gemini_decision: bool = Form(True, description="Enable Gemini Decision 1 multimodal consensus"),
+    use_gemini_decision: bool = Form(True, description="Enable Gemini Decision 2 multimodal consensus"),
     use_llm: bool = Form(True, description="Enable Gemini Flash / Groq clinical report synthesis"),
     colormap: str = Form("turbo", description="Grad-CAM++ colormap (turbo/inferno/viridis/clinical/jet)"),
     run_segmentation: bool = Form(True, description="Run PSPNet anatomical lung/heart CTR segmentation"),
@@ -318,7 +318,7 @@ async def predict(
     patient_smoking: str | None = Form(None),
 ) -> PredictionResponse:
     """Upload a chest X-ray and receive multi-backbone predictions, PSPNet CTR,
-    Grad-CAM++ overlays, Gemini Decision 1 consensus, and Gemini Flash clinical report."""
+    Grad-CAM++ overlays, Gemini Decision 2 consensus, and Gemini Flash clinical report."""
     image_bytes = await file.read()
     if not image_bytes:
         raise HTTPException(status_code=400, detail="Empty file uploaded")
@@ -667,13 +667,13 @@ async def copilot_chat(payload: CopilotChatRequest) -> CopilotChatResponse:
 
 @router.get("/ai/config")
 async def get_ai_config() -> dict[str, Any]:
-    """Return non-secret status of Gemini Decision 1, Gemini Flash, Groq & Ensemble config."""
+    """Return non-secret status of Gemini Decision 2, Gemini Flash, Groq & Ensemble config."""
     return AI_RUNTIME_CONFIG.public_status()
 
 
 @router.post("/ai/config")
 async def update_ai_config(payload: AIConfigUpdate) -> dict[str, Any]:
-    """Update runtime Gemini API key, Flash model, Decision 1 toggle & fusion weight."""
+    """Update runtime Gemini API key, Flash model, Decision 2 toggle & fusion weight."""
     if payload.gemini_api_key is not None:
         AI_RUNTIME_CONFIG.gemini_api_key = payload.gemini_api_key.strip()
     if payload.gemini_flash_model is not None:
@@ -693,7 +693,7 @@ async def update_ai_config(payload: AIConfigUpdate) -> dict[str, Any]:
 
     TELEMETRY_HUB.record_breadcrumb(
         category="ai.config",
-        message=f"Updated AI Engine config (Gemini Flash={AI_RUNTIME_CONFIG.gemini_flash_model}, Decision1={AI_RUNTIME_CONFIG.gemini_decision_enabled})",
+        message=f"Updated AI Engine config (Gemini Flash={AI_RUNTIME_CONFIG.gemini_flash_model}, Decision2={AI_RUNTIME_CONFIG.gemini_decision_enabled})",
         level="info",
     )
     return AI_RUNTIME_CONFIG.public_status()

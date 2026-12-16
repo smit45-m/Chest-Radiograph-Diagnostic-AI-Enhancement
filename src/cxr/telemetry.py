@@ -52,7 +52,7 @@ class SentryTelemetryHub:
         now = time.time()
         self.record_breadcrumb(
             category="system.startup",
-            message="Initialized Multi-Backbone Ensemble (DenseNet-121 All/NIH + ResNet-50 512px + PSPNet CTR) + Grad-CAM++ + Gemini Decision 1 & Flash",
+            message="Initialized Multi-Backbone Ensemble (DenseNet-121 All/NIH + ResNet-50 512px + PSPNet CTR) + Grad-CAM++ + Gemini Decision 2 & Flash",
             level="info",
         )
         self.record_span(
@@ -252,7 +252,7 @@ def build_graphify_payload(scores: dict[str, float] | None = None) -> dict[str, 
         {"id": "mod:d121_nih", "label": "DenseNet-121 NIH-14 Specialist", "group": "model", "latency_ms": 18.0},
         {"id": "mod:res50_512", "label": "ResNet-50 High-Res 512px", "group": "model", "latency_ms": 26.4},
         {"id": "mod:pspnet", "label": "PSPNet Anatomy + CTR Biometry", "group": "serving", "latency_ms": 24.0},
-        {"id": "mod:decision1", "label": "Gemini Decision 1 (0 Output Tok)", "group": "model", "latency_ms": 195.0},
+        {"id": "mod:decision2", "label": "Gemini Decision 2 (0 Output Tok)", "group": "model", "latency_ms": 155.0},
         {"id": "mod:gradcampp", "label": "Grad-CAM++ Spatial Zones", "group": "interpret", "latency_ms": 28.5},
         {"id": "mod:composer", "label": "Stage 1: ACR Structured Composer", "group": "reports", "latency_ms": 1.8},
         {"id": "mod:gemini_flash", "label": "Stage 3: Gemini Flash Multimodal", "group": "reports", "latency_ms": 620.0},
@@ -265,11 +265,11 @@ def build_graphify_payload(scores: dict[str, float] | None = None) -> dict[str, 
         {"source": "mod:fastapi", "target": "mod:d121_nih", "relation": "norm_224_fp16", "weight": 0.90},
         {"source": "mod:fastapi", "target": "mod:res50_512", "relation": "norm_512_fp16", "weight": 0.90},
         {"source": "mod:fastapi", "target": "mod:pspnet", "relation": "organ_segmentation", "weight": 0.88},
-        {"source": "mod:fastapi", "target": "mod:decision1", "relation": "18_closed_questions", "weight": 0.92},
+        {"source": "mod:fastapi", "target": "mod:decision2", "relation": "18_closed_questions", "weight": 0.92},
         {"source": "mod:d121_all", "target": "mod:gradcampp", "relation": "denseblock4_2nd_order", "weight": 0.92},
         {"source": "mod:pspnet", "target": "mod:gradcampp", "relation": "anatomical_zone_mask", "weight": 0.85},
         {"source": "mod:d121_all", "target": "mod:composer", "relation": "calibrated_log_odds", "weight": 0.92},
-        {"source": "mod:decision1", "target": "mod:composer", "relation": "consensus_fusion", "weight": 0.92},
+        {"source": "mod:decision2", "target": "mod:composer", "relation": "consensus_fusion", "weight": 0.92},
         {"source": "mod:composer", "target": "mod:gemini_flash", "relation": "multimodal_acr_json", "weight": 0.95},
         {"source": "mod:gemini_flash", "target": "mod:copilot", "relation": "study_context_rag", "weight": 0.85},
     ]

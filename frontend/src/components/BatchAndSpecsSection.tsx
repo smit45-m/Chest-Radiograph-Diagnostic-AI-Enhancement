@@ -320,7 +320,7 @@ export const BatchAndSpecsSection: React.FC<BatchAndSpecsSectionProps> = ({
         <span className="flex items-center gap-2">
           <Sparkles className="h-3.5 w-3.5" style={{ color: "var(--accent-clinical)" }} />
           <span>
-            Decision 1 + {aiConfig?.gemini_flash_model || health?.gemini_flash_model || "gemini-3.5-flash-lite"}
+            Decision 2 + {aiConfig?.gemini_flash_model || health?.gemini_flash_model || "gemini-3.5-flash-lite"}
           </span>
         </span>
       </div>

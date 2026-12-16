@@ -89,7 +89,7 @@ export const GeminiEngineModal: React.FC<GeminiEngineModalProps> = ({
                   <span>GOOGLE GEMINI CLINICAL ENGINE</span>
                 </div>
                 <h3 className="font-display text-xl font-semibold">
-                  Decision 1 &amp; Interactions API
+                  Decision 2 &amp; Interactions API
                 </h3>
               </div>
               <button
@@ -212,7 +212,7 @@ export const GeminiEngineModal: React.FC<GeminiEngineModalProps> = ({
                   style={{ borderColor: "var(--border-subtle)" }}
                 >
                   <div>
-                    <div className="text-xs font-semibold">Gemini Decision 1 Fusion</div>
+                    <div className="text-xs font-semibold">Gemini Decision 2 Fusion</div>
                     <div className="text-[11px]" style={{ color: "var(--text-muted)" }}>
                       Zero output tokens · calibrated 18-question diagnostic priors
                     </div>
@@ -247,7 +247,7 @@ export const GeminiEngineModal: React.FC<GeminiEngineModalProps> = ({
               {/* Fusion Weight Slider */}
               <div className="space-y-2">
                 <div className="flex items-center justify-between text-xs">
-                  <span style={{ color: "var(--text-secondary)" }}>Decision 1 Fusion Weight</span>
+                  <span style={{ color: "var(--text-secondary)" }}>Decision 2 Fusion Weight</span>
                   <span className="font-mono-tech font-semibold" style={{ color: "var(--accent-clinical)" }}>
                     {Math.round(weight * 100)}% Gemini / {Math.round((1 - weight) * 100)}% CNN
                   </span>

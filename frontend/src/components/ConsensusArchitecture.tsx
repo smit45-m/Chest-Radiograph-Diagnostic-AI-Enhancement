@@ -116,7 +116,7 @@ export const ConsensusArchitecture: React.FC<ConsensusArchitectureProps> = ({
       tint: "var(--accent-optical)",
     },
     {
-      label: "Gemini Decision 1",
+      label: "Gemini Decision 2",
       ms: timings?.decision_api_ms ?? decision?.latency_ms ?? 0,
       tint: "var(--accent-clinical)",
     },
@@ -223,7 +223,7 @@ export const ConsensusArchitecture: React.FC<ConsensusArchitectureProps> = ({
           );
         })}
 
-        {/* 4th Card: Gemini Decision 1 */}
+        {/* 4th Card: Gemini Decision 2 */}
         <SpotlightCard
           strong
           className="rounded-2xl p-4 space-y-3"
@@ -234,7 +234,7 @@ export const ConsensusArchitecture: React.FC<ConsensusArchitectureProps> = ({
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-1.5 font-display text-sm font-semibold">
               <Sparkles className="h-3.5 w-3.5" style={{ color: "var(--accent-clinical)" }} />
-              <span>Gemini Decision 1</span>
+              <span>Gemini Decision 2</span>
             </div>
             <span
               className="rounded-full px-2 py-0.5 font-mono-tech text-[9.5px] font-medium"

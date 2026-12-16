@@ -99,7 +99,7 @@ app = FastAPI(
     description=(
         "Chest Radiograph Multi-Pathology Diagnostic & Report Generator — "
         "Multi-Backbone Transfer Learning Ensemble (DenseNet-121 + ResNet-50 512px + PSPNet CTR), "
-        "Grad-CAM++ localization, Gemini Decision 1 consensus, and Gemini Flash report synthesis."
+        "Grad-CAM++ localization, Gemini Decision 2 consensus, and Gemini Flash report synthesis."
     ),
     version="4.0.0",
     lifespan=lifespan,

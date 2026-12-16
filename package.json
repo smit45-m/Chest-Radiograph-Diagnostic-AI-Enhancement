@@ -1,7 +1,7 @@
 {
   "name": "cxr-diagnostic-workstation",
   "version": "4.0.0",
-  "description": "Chest Radiograph Multi-Pathology Diagnostic & Report Generator — React 19 + Vite + Tailwind v4 + Multi-Backbone Ensemble + PSPNet CTR + Grad-CAM++ + Gemini Decision 1 & Flash",
+  "description": "Chest Radiograph Multi-Pathology Diagnostic & Report Generator — React 19 + Vite + Tailwind v4 + Multi-Backbone Ensemble + PSPNet CTR + Grad-CAM++ + Gemini Decision 2 & Flash",
   "private": true,
   "type": "module",
   "scripts": {

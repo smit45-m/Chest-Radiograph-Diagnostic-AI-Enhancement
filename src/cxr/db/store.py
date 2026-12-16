@@ -2,7 +2,7 @@
 
 Persists:
 1. `users` — Individual user / patient profiles, MRNs, demographics, clinical histories, and UI preferences.
-2. `studies` — Complete diagnostic history per user (14-pathology scores, PSPNet CTR, Gemini Decision 1,
+2. `studies` — Complete diagnostic history per user (14-pathology scores, PSPNet CTR, Gemini Decision 2,
    real AI dictation transcripts, ACR reports, and physician attestation/addendum updates).
 3. `copilot_messages` — Persistent grounded Gemini Radiology Copilot consultation transcripts per study.
 """

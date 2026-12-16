@@ -1,11 +1,12 @@
-"""Gemini Decision 1 (Decisions API v1beta) + Gemini Interactions API Clinical Engine.
+"""Gemini Decision 2 (Decisions API v1beta) + Gemini Interactions API Clinical Engine.
 
 Upgraded to official Google Gemini API standards (`google-genai >= 3.2.0`):
-1. **Gemini Decision 1 (`gemini-decision-1`)** via Decisions API (`v1beta`):
+1. **Gemini Decision 2 (`gemini-decision-2`)** via Decisions API (`v1beta`):
    - Native `client.decisions.create(...)` (SDK >= 3.2.0) with direct `POST /v1beta/decisions`
      (`x-goog-api-key` header) fallback so it works cleanly on any SDK version.
    - Evaluates 18 closed-set questions over the radiograph in ONE forward pass with
-     **0 output tokens**:
+     **0 output tokens**, full `[0, 1]` calibrated `noul` probabilities, and spread-aware
+     `score` confidence:
        * `is_valid_cxr` (`noul` yes/no modality gate)
        * All 14 NIH Thoracic Pathologies (`noul` -> calibrated probability + confidence)
        * `triage_acuity` (`choice` -> `criteria` map)
@@ -195,6 +196,14 @@ def _normalize_model_id(raw: str | None) -> str:
     return val
 
 
+def _normalize_decision_model_id(raw: str | None) -> str:
+    """Automatically map empty or legacy Decision 1 model strings to `gemini-decision-2`."""
+    val = (raw or "").strip()
+    if not val or val.lower() == "gemini-decision-1":
+        return "gemini-decision-2"
+    return val
+
+
 @dataclass
 class AIRuntimeConfig:
     """Mutable runtime AI engine configuration (seeded from env/.env, editable via API)."""
@@ -206,7 +215,9 @@ class AIRuntimeConfig:
         default_factory=lambda: _normalize_model_id(os.environ.get("GEMINI_FLASH_MODEL", "gemini-3.5-flash-lite"))
     )
     gemini_decision_model: str = field(
-        default_factory=lambda: os.environ.get("GEMINI_DECISION_MODEL", "gemini-decision-1")
+        default_factory=lambda: _normalize_decision_model_id(
+            os.environ.get("GEMINI_DECISION_MODEL", "gemini-decision-2")
+        )
     )
     gemini_decision_enabled: bool = field(
         default_factory=lambda: os.environ.get("GEMINI_DECISION_ENABLED", "true").lower() != "false"
@@ -227,6 +238,7 @@ class AIRuntimeConfig:
         if not self.groq_api_key:
             self.groq_api_key = os.environ.get("GROQ_API_KEY", "")
         self.gemini_flash_model = _normalize_model_id(self.gemini_flash_model)
+        self.gemini_decision_model = _normalize_decision_model_id(self.gemini_decision_model)
 
     def public_status(self) -> dict[str, Any]:
         self.refresh_from_env()
@@ -248,11 +260,11 @@ class AIRuntimeConfig:
 AI_RUNTIME_CONFIG = AIRuntimeConfig()
 
 
-class GeminiDecision1Client:
-    """High-speed closed-set clinical decision classifier using `gemini-decision-1` (`v1beta`).
+class GeminiDecision2Client:
+    """High-speed closed-set clinical decision classifier using `gemini-decision-2` (`v1beta`).
 
     Canonical REST endpoint: `POST https://generativelanguage.googleapis.com/v1beta/decisions`
-    Canonical SDK method: `client.decisions.create(model="gemini-decision-1", input=..., questions=...)`
+    Canonical SDK method: `client.decisions.create(model="gemini-decision-2", input=..., questions=...)`
     """
 
     DECISIONS_REST_URL = "https://generativelanguage.googleapis.com/v1beta/decisions"
@@ -261,7 +273,7 @@ class GeminiDecision1Client:
         AI_RUNTIME_CONFIG.refresh_from_env()
         raw_key = AI_RUNTIME_CONFIG.gemini_api_key if api_key is None else api_key
         self.api_key = (raw_key or "").strip()
-        self.model = model or AI_RUNTIME_CONFIG.gemini_decision_model or "gemini-decision-1"
+        self.model = _normalize_decision_model_id(model or AI_RUNTIME_CONFIG.gemini_decision_model)
         self.timeout = timeout
 
     def build_questions(self) -> dict[str, Any]:
@@ -340,7 +352,7 @@ class GeminiDecision1Client:
         mime_type: str = "image/jpeg",
         patient: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
-        """Run Gemini Decision 1 over the radiograph image and return calibrated clinical judgments."""
+        """Run Gemini Decision 2 over the radiograph image and return calibrated clinical judgments."""
         t0 = time.perf_counter()
         if not self.api_key:
             return {
@@ -348,7 +360,7 @@ class GeminiDecision1Client:
                 "status": "no_api_key",
                 "model": self.model,
                 "latency_ms": 0.0,
-                "message": "Configure GEMINI_API_KEY to enable live Gemini Decision 1 multimodal consensus.",
+                "message": "Configure GEMINI_API_KEY to enable live Gemini Decision 2 multimodal consensus.",
             }
 
         questions = self.build_questions()
@@ -385,7 +397,7 @@ class GeminiDecision1Client:
                     "model": self.model,
                     "http_status": resp.status_code,
                     "latency_ms": round((time.perf_counter() - t0) * 1000, 2),
-                    "message": f"Gemini Decision 1 returned HTTP {resp.status_code}",
+                    "message": f"Gemini Decision 2 returned HTTP {resp.status_code}",
                 }
         except Exception as exc:
             return {
@@ -436,7 +448,8 @@ class GeminiDecision1Client:
             if prob is None:
                 prob = default
             conf = float(ans.get("confidence", 0.75) or 0.75)
-            return max(0.01, min(0.99, float(prob))), max(0.0, min(1.0, conf))
+            # Gemini Decision 2 covers the full [0, 1] probability range (do not clamp to [0.01, 0.99])
+            return max(0.0, min(1.0, float(prob))), max(0.0, min(1.0, conf))
 
         pathology_scores: dict[str, float] = {}
         pathology_confidences: dict[str, float] = {}
@@ -468,6 +481,13 @@ class GeminiDecision1Client:
         except Exception:
             quality_score = 4.0
 
+        qual_conf_raw = qual_ans.get("confidence")
+        quality_confidence = (
+            round(max(0.0, min(1.0, float(qual_conf_raw))), 4)
+            if isinstance(qual_conf_raw, (int, float))
+            else None
+        )
+
         return {
             "active": True,
             "status": "ok",
@@ -482,6 +502,7 @@ class GeminiDecision1Client:
             "triage_probabilities": triage_probs,
             "projection_view": str(projection_view),
             "image_quality_score": quality_score,
+            "image_quality_confidence": quality_confidence,
             "pathology_scores": pathology_scores,
             "pathology_confidences": pathology_confidences,
         }
@@ -608,7 +629,7 @@ class GeminiFlashClinician:
             prompt_sections.append(f"GRAD-CAM++ SPATIAL LOCALIZATIONS: {hs_str}")
         if decision_summary and decision_summary.get("active"):
             prompt_sections.append(
-                f"GEMINI DECISION 1 TRIAGE: acuity={decision_summary.get('triage_acuity')}, "
+                f"GEMINI DECISION 2 TRIAGE: acuity={decision_summary.get('triage_acuity')}, "
                 f"projection={decision_summary.get('projection_view')}, "
                 f"quality={decision_summary.get('image_quality_score')}/5"
             )
@@ -825,7 +846,7 @@ def _offline_clinical_copilot_answer(question: str, ctx: dict[str, Any]) -> str:
             f"### Cardiomediastinal Assessment\n"
             f"- {ctr_line}Standard upright PA cutoff is **< 0.50** (portable AP views artificially magnify the heart silhouette by ~10-15%).\n"
             f"- **ACC/AHA Next Steps**: Correlate with NT-proBNP, volume status, and 2D echocardiography if clinically decompensated.\n"
-            f"- *Tip*: Add a `GEMINI_API_KEY` in AI Engine Settings to unlock live Gemini 4 Hydrogen + Gemini Decision 1 reasoning."
+            f"- *Tip*: Add a `GEMINI_API_KEY` in AI Engine Settings to unlock live Gemini 4 Hydrogen + Gemini Decision 2 reasoning."
         )
     if "patient" in q or "explain" in q or "plain" in q:
         if not top_names:
@@ -859,7 +880,7 @@ def _offline_clinical_copilot_answer(question: str, ctx: dict[str, Any]) -> str:
             "### Diagnostic Confidence & False-Positive Audit\n"
             f"- **Detected above {int(thr*100)}%**: {pos_list_str}.\n"
             "- **Verification Checklist**: Inspect the **Ensemble Lab** tab to verify inter-backbone agreement across DenseNet-121 (Multi-Cohort), DenseNet-121 (NIH-14), and ResNet-50 (512px). Scores near threshold with high epistemic spread warrant direct film correlation (hold `Space` to peek raw X-ray).\n"
-            "- **Enable Gemini Decision 1**: Adding a Gemini API key adds a 4th independent multimodal foundation classifier for consensus calibration."
+            "- **Enable Gemini Decision 2**: Adding a Gemini API key adds a 4th independent multimodal foundation classifier for consensus calibration."
         )
 
     return (
@@ -871,14 +892,14 @@ def _offline_clinical_copilot_answer(question: str, ctx: dict[str, Any]) -> str:
     )
 
 
-def run_gemini_decision_1(
+def run_gemini_decision_2(
     image_bytes: bytes,
     mime_type: str = "image/jpeg",
     patient: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     if not AI_RUNTIME_CONFIG.gemini_decision_enabled:
         return {"active": False, "status": "disabled", "model": AI_RUNTIME_CONFIG.gemini_decision_model, "latency_ms": 0.0}
-    return GeminiDecision1Client().evaluate(image_bytes=image_bytes, mime_type=mime_type, patient=patient)
+    return GeminiDecision2Client().evaluate(image_bytes=image_bytes, mime_type=mime_type, patient=patient)
 
 
 def synthesize_with_gemini_flash(**kwargs: Any) -> dict[str, Any] | None:

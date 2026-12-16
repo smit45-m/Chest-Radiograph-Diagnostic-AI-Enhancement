@@ -77,6 +77,7 @@ export interface DecisionSummary {
   triage_probabilities?: Record<string, number>;
   projection_view?: string | null;
   image_quality_score?: number | null;
+  image_quality_confidence?: number | null;
   message?: string | null;
 }
 
@@ -395,7 +396,8 @@ export interface EvaluationReport {
     avg_vision_ms: number;
     avg_gradcam_ms: number;
     avg_core_gpu_ms: number;
-    avg_decision_1_ms: number;
+    avg_decision_2_ms?: number;
+    avg_decision_1_ms?: number;
     avg_report_synthesis_ms: number;
   };
   ai_verification?: {
@@ -415,7 +417,11 @@ export interface EvaluationReport {
     ctr: number | null;
     ctr_status?: string | null;
     gradcam_zone?: string | null;
-    decision_1_active: boolean;
+    decision_2_active?: boolean;
+    decision_2_triage?: string | null;
+    decision_2_view?: string | null;
+    decision_2_quality?: number | null;
+    decision_1_active?: boolean;
     decision_1_triage?: string | null;
     decision_1_view?: string | null;
     decision_1_quality?: number | null;

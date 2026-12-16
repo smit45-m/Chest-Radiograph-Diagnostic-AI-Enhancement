@@ -53,7 +53,8 @@ const BACKBONE_LABELS: Record<string, string> = {
   raddino_vit_518: "Microsoft RAD-DINO ViT-B 518px",
   cnn_ensemble_4x: "Multi-Vision Meta Ensemble",
   cnn_ensemble_3x: "3-Backbone CNN Ensemble",
-  gemini_decision_1: "Gemini Decision 1 (0 Tok)",
+  gemini_decision_2: "Gemini Decision 2 (0 Tok)",
+  gemini_decision_1: "Gemini Decision 1 (Legacy)",
   fused_consensus: "Clinical Consensus (Fused)",
 };
 
@@ -1025,7 +1026,7 @@ export const RecordsAndEvaluationsPage: React.FC<RecordsAndEvaluationsPageProps>
                     <div className="grid grid-cols-2 gap-3">
                       {[
                         {
-                          label: "Decision 1 Active",
+                          label: "Decision 2 Active",
                           val: `${evaluations?.ai_verification?.gemini_decision_active_cases ?? 0} / ${evaluations?.ai_verification?.total_cases ?? 6}`,
                         },
                         {
@@ -1034,7 +1035,7 @@ export const RecordsAndEvaluationsPage: React.FC<RecordsAndEvaluationsPageProps>
                         },
                         {
                           label: "Avg Decision API",
-                          val: `${Math.round(evaluations?.latency_sla?.avg_decision_1_ms ?? 0)} ms`,
+                          val: `${Math.round(evaluations?.latency_sla?.avg_decision_2_ms ?? evaluations?.latency_sla?.avg_decision_1_ms ?? 0)} ms`,
                         },
                         {
                           label: "Avg Report Speed",

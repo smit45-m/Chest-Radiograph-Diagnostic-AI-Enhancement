@@ -1,19 +1,19 @@
-"""Gemini Decision 1 & Gemini Flash multimodal clinical AI integration."""
+"""Gemini Decision 2 & Gemini Flash multimodal clinical AI integration."""
 
 from cxr.ai.gemini_engine import (
     AI_RUNTIME_CONFIG,
-    GeminiDecision1Client,
+    GeminiDecision2Client,
     GeminiFlashClinician,
-    run_gemini_decision_1,
+    run_gemini_decision_2,
     synthesize_with_gemini_flash,
     chat_with_gemini_copilot,
 )
 
 __all__ = [
     "AI_RUNTIME_CONFIG",
-    "GeminiDecision1Client",
+    "GeminiDecision2Client",
     "GeminiFlashClinician",
-    "run_gemini_decision_1",
+    "run_gemini_decision_2",
     "synthesize_with_gemini_flash",
     "chat_with_gemini_copilot",
 ]

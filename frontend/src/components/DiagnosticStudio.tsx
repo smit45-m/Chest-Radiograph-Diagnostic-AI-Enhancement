@@ -997,7 +997,7 @@ export const DiagnosticStudio: React.FC<DiagnosticStudioProps> = ({
                 <span className="h-1.5 w-1.5 rounded-full bg-teal-400 clinical-led" />
                 <span>
                   {analysisStage === "consensus"
-                    ? "Fusing Gemini Decision 1..."
+                    ? "Fusing Gemini Decision 2..."
                     : "Synthesizing ACR report..."}
                 </span>
               </div>

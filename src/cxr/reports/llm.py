@@ -44,7 +44,7 @@ Synthesize the provided preliminary AI multi-label predictions, anatomical draft
 Strictly adhere to the following format:
 EXAMINATION: CHEST RADIOGRAPH (FRONTAL)
 PATIENT CONTEXT: [Patient age, sex, clinical setting, and primary indication]
-TECHNIQUE: Frontal chest radiograph (PA/AP). Multi-backbone clinical ensemble CAD (DenseNet-121 + ResNet-50 512px + PSPNet Anatomy + Gemini Decision 1).
+TECHNIQUE: Frontal chest radiograph (PA/AP). Multi-backbone clinical ensemble CAD (DenseNet-121 + ResNet-50 512px + PSPNet Anatomy + Gemini Decision 2).
 
 FINDINGS:
 - LUNGS & AIRWAYS: [Airspace opacities, focal consolidation, nodules/masses, atelectasis, emphysema, or normal parenchyma]

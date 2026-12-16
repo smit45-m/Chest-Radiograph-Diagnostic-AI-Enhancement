@@ -17,6 +17,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     CXR_DB_PATH=/app/storage/cxr_clinical.db \
     CXR_ENSEMBLE_MODE=full \
     GEMINI_FLASH_MODEL=gemini-3.5-flash-lite \
+    GEMINI_DECISION_MODEL=gemini-decision-2 \
     GROQ_LLM_MODEL=openai/gpt-oss-20b
 
 WORKDIR /app

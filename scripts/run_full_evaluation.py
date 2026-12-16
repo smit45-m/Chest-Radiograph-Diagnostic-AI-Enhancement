@@ -6,9 +6,9 @@ Evaluates across all verified clinical benchmark radiographs + normal control:
    Sensitivity, Specificity, Precision (PPV), F1-Score, Confusion Matrix (TP/TN/FP/FN).
 2. Probability Calibration Metrics: Brier Score & Expected Calibration Error (ECE).
 3. Backbone Ablation Comparison: DenseNet-121 All vs DenseNet-121 NIH vs ResNet-50 512px
-   vs Gemini Decision 1 vs Fused Multi-Model Consensus.
+   vs Gemini Decision 2 vs Fused Multi-Model Consensus.
 4. Quantitative Anatomy & Interpretability: PSPNet CTR, Lung Symmetry, Grad-CAM++ Localization Zone.
-5. Live Real AI Clinical Transcript Verification: Verifies live Gemini Decision 1 (`0` output tokens)
+5. Live Real AI Clinical Transcript Verification: Verifies live Gemini Decision 2 (`0` output tokens)
    and live Gemini Interactions API (`gemini-3.5-flash-lite`) generate genuine, problem-specific
    medical reports & spoken-style dictation transcripts for every distinct pathology case.
 6. Persists structured evaluation ledger to `outputs/benchmark_results/full_evaluation_report.json`
@@ -251,7 +251,7 @@ def main() -> None:
         "densenet121_pc": np.zeros((n_cases, n_classes), dtype=np.float32),
         "resnet50_512": np.zeros((n_cases, n_classes), dtype=np.float32),
         "raddino_vit_518": np.zeros((n_cases, n_classes), dtype=np.float32),
-        "gemini_decision_1": np.zeros((n_cases, n_classes), dtype=np.float32),
+        "gemini_decision_2": np.zeros((n_cases, n_classes), dtype=np.float32),
     }
     raddino_seen = False
 
@@ -296,7 +296,7 @@ def main() -> None:
                 backbone_mats["raddino_vit_518"][i, j] = float(bmap["raddino_vit_518"])
             else:
                 backbone_mats["raddino_vit_518"][i, j] = y_cnn[i, j]
-            backbone_mats["gemini_decision_1"][i, j] = float(
+            backbone_mats["gemini_decision_2"][i, j] = float(
                 p["gemini_decision_score"] if p.get("gemini_decision_score") is not None else y_cnn[i, j]
             )
 
@@ -352,10 +352,10 @@ def main() -> None:
                 "ctr_status": anatomy.get("ctr_status"),
                 "lung_symmetry_ratio": anatomy.get("lung_symmetry_ratio"),
                 "gradcam_zone": top_zone,
-                "decision_1_active": bool(dec_sum.get("active")),
-                "decision_1_triage": dec_sum.get("triage_acuity"),
-                "decision_1_view": dec_sum.get("projection_view"),
-                "decision_1_quality": dec_sum.get("image_quality_score"),
+                "decision_2_active": bool(dec_sum.get("active")),
+                "decision_2_triage": dec_sum.get("triage_acuity"),
+                "decision_2_view": dec_sum.get("projection_view"),
+                "decision_2_quality": dec_sum.get("image_quality_score"),
                 "report_source": source,
                 "triage_level": rep.get("triage_level"),
                 "impression": rep.get("impression", ""),
@@ -376,7 +376,7 @@ def main() -> None:
         "resnet50_512": compute_suite_metrics(y_true, backbone_mats["resnet50_512"], 0.50),
         **({"raddino_vit_518": compute_suite_metrics(y_true, backbone_mats["raddino_vit_518"], 0.50)} if raddino_seen else {}),
         "cnn_ensemble_4x": cnn_metrics,
-        "gemini_decision_1": compute_suite_metrics(y_true, backbone_mats["gemini_decision_1"], 0.50),
+        "gemini_decision_2": compute_suite_metrics(y_true, backbone_mats["gemini_decision_2"], 0.50),
         "fused_consensus": fused_metrics,
     }
 
@@ -433,7 +433,7 @@ def main() -> None:
             "avg_vision_ms": round(float(np.mean(vision_latencies)), 1),
             "avg_gradcam_ms": round(float(np.mean(gradcam_latencies)), 1),
             "avg_core_gpu_ms": round(float(np.mean(vision_latencies) + np.mean(gradcam_latencies)), 1),
-            "avg_decision_1_ms": round(float(np.mean(decision_latencies)), 1) if decision_latencies else 0.0,
+            "avg_decision_2_ms": round(float(np.mean(decision_latencies)), 1) if decision_latencies else 0.0,
             "avg_report_synthesis_ms": round(float(np.mean(report_latencies)), 1),
         },
         "ai_verification": {
@@ -450,7 +450,7 @@ def main() -> None:
     out_path.write_text(json.dumps(summary, indent=2), encoding="utf-8")
 
     print("\n" + "=" * 88)
-    print("HEADLINE EVALUATION METRICS (5-MODEL CONSENSUS: 4-CNN TRANSFER + PSPNET CTR + GEMINI DECISION 1)")
+    print("HEADLINE EVALUATION METRICS (5-MODEL CONSENSUS: 4-CNN TRANSFER + PSPNET CTR + GEMINI DECISION 2)")
     print("=" * 88)
     print(f"  Overall Accuracy      : {fused_metrics['accuracy']*100:.2f}%")
     print(f"  Micro ROC-AUC         : {fused_metrics['micro_roc_auc']:.4f}")
@@ -462,7 +462,7 @@ def main() -> None:
     print(f"  F1-Score              : {fused_metrics['f1_score']:.4f}")
     print(f"  Brier Calibration     : {fused_metrics['brier_score']:.4f}  (ECE: {fused_metrics['ece']:.4f})")
     print(f"  Avg Core GPU Vision   : {summary['latency_sla']['avg_core_gpu_ms']:.1f} ms")
-    print(f"  Live Gemini Reports   : {live_gemini_transcripts}/{n_cases} | Decision 1 Active: {decision_active_count}/{n_cases}")
+    print(f"  Live Gemini Reports   : {live_gemini_transcripts}/{n_cases} | Decision 2 Active: {decision_active_count}/{n_cases}")
     print(f"\nSaved complete evaluation ledger to: {out_path}")
 
     print("\n" + "=" * 88)

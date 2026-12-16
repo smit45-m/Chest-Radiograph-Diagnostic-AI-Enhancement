@@ -1,10 +1,10 @@
 """End-to-end clinical diagnosis pipeline (v9.0 Velocity & Precision):
 image -> two-level SHA-256 LRU cache -> zero-stall 4-backbone FP16 ensemble + PSPNet anatomy
 -> single-pass multi-class Grad-CAM++ with soft thoracic masking & pathology-aware localization
--> concurrent Gemini Decision 1 fusion -> projection-aware CTR -> Gemini Flash / Groq ACR synthesis.
+-> concurrent Gemini Decision 2 fusion -> projection-aware CTR -> Gemini Flash / Groq ACR synthesis.
 
 Supports both standard synchronous `predict(...)` and progressive streaming `predict_stream(...)`
-so clinicians see Vision + Grad-CAM++ + CTR in <400ms while Decision 1 & ACR reports complete.
+so clinicians see Vision + Grad-CAM++ + CTR in <400ms while Decision 2 & ACR reports complete.
 """
 
 from __future__ import annotations
@@ -26,7 +26,7 @@ import numpy as np
 import torch
 from PIL import Image
 
-from cxr.ai.gemini_engine import AI_RUNTIME_CONFIG, run_gemini_decision_1
+from cxr.ai.gemini_engine import AI_RUNTIME_CONFIG, run_gemini_decision_2
 from cxr.constants import PATHOLOGIES
 from cxr.interpret.gradcam import (
     GradCAM,
@@ -93,7 +93,7 @@ class DiagnosisPipeline:
         if config is not None:
             self.image_size = int(config.get("data.image_size", 224))
 
-        # Shared thread pool for concurrent Gemini Decision 1 HTTP calls (zero per-request pool churn)
+        # Shared thread pool for concurrent Gemini Decision 2 HTTP calls (zero per-request pool churn)
         self._io_pool = concurrent.futures.ThreadPoolExecutor(
             max_workers=4, thread_name_prefix="cxr-io"
         )
@@ -297,6 +297,7 @@ class DiagnosisPipeline:
         vision_key = f"v1:{img_hash}:tta={int(tta)}:seg={int(run_segmentation)}"
         cfg_sig = (
             f"d={int(use_gemini_decision and AI_RUNTIME_CONFIG.gemini_decision_enabled and bool(AI_RUNTIME_CONFIG.gemini_api_key))}"
+            f":dm={AI_RUNTIME_CONFIG.gemini_decision_model}"
             f":l={int(use_llm and AI_RUNTIME_CONFIG.gemini_flash_enabled)}"
             f":m={AI_RUNTIME_CONFIG.gemini_flash_model}"
             f":w={AI_RUNTIME_CONFIG.decision_fusion_weight:.2f}"
@@ -375,7 +376,7 @@ class DiagnosisPipeline:
             else None
         )
 
-        # 2. Launch Gemini Decision 1 concurrently on shared I/O pool while local GPU runs!
+        # 2. Launch Gemini Decision 2 concurrently on shared I/O pool while local GPU runs!
         decision_summary: dict[str, Any] = {"active": False, "status": "skipped", "latency_ms": 0.0}
         dec_future: concurrent.futures.Future | None = None
         if (
@@ -385,7 +386,7 @@ class DiagnosisPipeline:
             and AI_RUNTIME_CONFIG.gemini_api_key
         ):
             dec_future = self._io_pool.submit(
-                run_gemini_decision_1,
+                run_gemini_decision_2,
                 gemini_jpeg_bytes,
                 "image/jpeg",
                 patient,
@@ -430,7 +431,7 @@ class DiagnosisPipeline:
             tensor_in = prelim["tensor_224"]
             active_backbones = prelim["active_backbones"]
 
-            # Generate Stage-1 Grad-CAM++ in ONE forward pass while Gemini Decision 1 is still in-flight!
+            # Generate Stage-1 Grad-CAM++ in ONE forward pass while Gemini Decision 2 is still in-flight!
             t_cam = time.perf_counter()
             hm_map: dict[str, dict[str, Any]] = {}
             prelim_heatmaps: list[dict[str, Any]] = []
@@ -467,7 +468,7 @@ class DiagnosisPipeline:
                 },
             }
 
-            # 4. Collect concurrent Gemini Decision 1 & run final projection-aware consensus fusion
+            # 4. Collect concurrent Gemini Decision 2 & run final projection-aware consensus fusion
             if dec_future is not None:
                 try:
                     decision_summary = dec_future.result(timeout=12.0)

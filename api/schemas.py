@@ -38,7 +38,7 @@ class PathologyPrediction(BaseModel):
     ci_low: float | None = Field(default=None, description="Lower 95% confidence bound")
     ci_high: float | None = Field(default=None, description="Upper 95% confidence bound")
     cnn_score: float | None = Field(default=None, description="Local multi-backbone CNN ensemble score")
-    gemini_decision_score: float | None = Field(default=None, description="Gemini Decision 1 multimodal score")
+    gemini_decision_score: float | None = Field(default=None, description="Gemini Decision 2 multimodal score")
     backbones: dict[str, float] = Field(default_factory=dict, description="Per-backbone calibrated probabilities")
     anatomical_zone: str | None = Field(default=None, description="Grad-CAM++ localized anatomical region")
 
@@ -77,11 +77,11 @@ class AnatomyData(BaseModel):
 
 
 class DecisionSummary(BaseModel):
-    """Gemini Decision 1 closed-set multimodal judgment summary."""
+    """Gemini Decision 2 closed-set multimodal judgment summary."""
 
     active: bool = False
     status: str = "inactive"
-    model: str = "gemini-decision-1"
+    model: str = "gemini-decision-2"
     transport: str | None = None
     latency_ms: float = 0.0
     output_tokens: int = 0
@@ -91,6 +91,7 @@ class DecisionSummary(BaseModel):
     triage_probabilities: dict[str, Any] = Field(default_factory=dict)
     projection_view: str | None = None
     image_quality_score: float | None = None
+    image_quality_confidence: float | None = None
     message: str | None = None
 
 
@@ -120,7 +121,7 @@ class PredictionResponse(BaseModel):
     predictions: list[PathologyPrediction] = Field(default_factory=list, description="All 14 pathology scores")
     heatmaps: list[HeatmapData] = Field(default_factory=list, description="Grad-CAM++ overlays for positive findings")
     anatomy: AnatomyData | None = Field(default=None, description="PSPNet quantitative CTR & lung segmentation")
-    decision_summary: DecisionSummary | None = Field(default=None, description="Gemini Decision 1 multimodal judgments")
+    decision_summary: DecisionSummary | None = Field(default=None, description="Gemini Decision 2 multimodal judgments")
     ensemble_info: dict[str, Any] = Field(default_factory=dict, description="Active backbones and execution flags")
     timings: dict[str, float] = Field(default_factory=dict, description="Per-stage latency telemetry (ms)")
     dicom_metadata: dict[str, Any] | None = Field(default=None, description="Extracted DICOM header tags if .dcm")

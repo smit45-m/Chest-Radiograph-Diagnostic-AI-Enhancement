@@ -96,7 +96,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       {
         id: "act-gemini",
         group: "Actions",
-        label: "Configure Gemini Decision 1 & Interactions API",
+        label: "Configure Gemini Decision 2 & Interactions API",
         hint: "AI Engine",
         action: onOpenGemini,
       },

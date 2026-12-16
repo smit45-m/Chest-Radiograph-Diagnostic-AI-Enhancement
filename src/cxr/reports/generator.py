@@ -41,7 +41,7 @@ def _build_executive_summary(
         )
     if decision_summary and decision_summary.get("active"):
         bullets.append(
-            f"Gemini Decision 1 Triage: {decision_summary.get('triage_acuity', 'ROUTINE')} | "
+            f"Gemini Decision 2 Triage: {decision_summary.get('triage_acuity', 'ROUTINE')} | "
             f"View: {decision_summary.get('projection_view', 'PA')} | "
             f"Quality: {decision_summary.get('image_quality_score', 4.0)}/5."
         )

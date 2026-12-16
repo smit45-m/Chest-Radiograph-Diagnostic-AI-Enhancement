@@ -14,7 +14,7 @@ Key ML accuracy, precision & recall improvements (v8.5):
 - Fast 2-view non-chiral multi-scale TTA (`1.00x` + `1.04x`, zero horizontal flip to preserve cardiac chirality).
 - Tinted-film luminance-preserving preprocessing (prevents BT.601 from crushing blue-tinted clinical JPEGs).
 - Projection-aware CTR prior (PA upright >= 0.53 vs AP portable >= 0.58 accounting for bedside magnification).
-- Platt-calibrated, quality- and uncertainty-gated log-odds fusion with Google **Gemini Decision 1**.
+- Platt-calibrated, quality- and uncertainty-gated log-odds fusion with Google **Gemini Decision 2**.
 """
 
 from __future__ import annotations
@@ -71,7 +71,7 @@ def preprocess_radiograph(
     - Preserves clean linear `[-1024, 1024]` intensity distribution for CNN backbones (no CLAHE artifact).
     - Uses tinted-film-aware grayscale conversion so real-world blue/cyan clinical photos retain full signal.
     - Separately generates a crisp 512x512 CLAHE-balanced RGB image for human display, Grad-CAM++,
-      and multimodal Vision LLM (Gemini Decision 1) inspection.
+      and multimodal Vision LLM (Gemini Decision 2) inspection.
 
     Returns:
         norm_224: (1, 1, image_size, image_size) float32 normalized to [-1024, 1024]
@@ -93,7 +93,7 @@ def preprocess_radiograph(
     norm_224 = (img_224.astype(np.float32) / 255.0) * 2048.0 - 1024.0
     norm_512 = (img_512.astype(np.float32) / 255.0) * 2048.0 - 1024.0
 
-    # Gentle diagnostic CLAHE strictly for human visualization, Grad-CAM++ blending & Gemini Decision 1
+    # Gentle diagnostic CLAHE strictly for human visualization, Grad-CAM++ blending & Gemini Decision 2
     clahe = cv2.createCLAHE(clipLimit=1.5, tileGridSize=(8, 8))
     disp_512 = clahe.apply(np.clip(img_512, 0, 255).astype(np.uint8))
     display_rgb_512 = cv2.cvtColor(disp_512, cv2.COLOR_GRAY2RGB)
@@ -106,7 +106,7 @@ def preprocess_radiograph(
 
 
 def build_vlm_radiograph_jpeg(pil_img: Image.Image, size: int = 768, quality: int = 88) -> bytes:
-    """Create a contrast-balanced 768px clinical JPEG optimized for Gemini Decision 1 & Vision LLMs."""
+    """Create a contrast-balanced 768px clinical JPEG optimized for Gemini Decision 2 & Vision LLMs."""
     gray = to_clinical_grayscale(pil_img)
     h, w = gray.shape
     side = min(h, w)
@@ -120,7 +120,7 @@ def build_vlm_radiograph_jpeg(pil_img: Image.Image, size: int = 768, quality: in
 
 
 class ClinicalEnsemble:
-    """4-Backbone Cross-Hospital Transfer Ensemble + PSPNet Anatomy + Gemini Decision 1 Fusion."""
+    """4-Backbone Cross-Hospital Transfer Ensemble + PSPNet Anatomy + Gemini Decision 2 Fusion."""
 
     # Empirical-Bayes shrunk logit calibration parameters (1 scalar cohort shift + temperature per backbone;
     # zero per-class overfitting — uses each backbone's official pre-trained Youden `op_threshs` with a
@@ -135,9 +135,9 @@ class ClinicalEnsemble:
         "resnet50_512": {"weight": 0.18, "alpha": 0.88, "beta": 1.25, "temp": 1.08},
     }
 
-    # Platt / temperature calibration for Gemini Decision 1's conservative `noul` probabilities
-    GEMINI_CAL_CENTER: float = 0.415
-    GEMINI_CAL_SLOPE: float = 1.45
+    # Gentle Platt / temperature calibration for Gemini Decision 2's full-range [0, 1] `noul` probabilities
+    GEMINI_CAL_CENTER: float = 0.45
+    GEMINI_CAL_SLOPE: float = 1.15
 
     def __init__(
         self,
@@ -312,8 +312,10 @@ class ClinicalEnsemble:
 
     @classmethod
     def calibrate_gemini_probability(cls, raw_prob: float) -> float:
-        """Platt/temperature calibration for Gemini Decision 1's conservative `noul` scores."""
-        z_raw = _logit(raw_prob)
+        """Platt/temperature calibration for Gemini Decision 2's full-range [0, 1] `noul` scores."""
+        # Guard log-odds stability for exact 0.0 / 1.0 probabilities returned by Gemini Decision 2
+        bounded = max(0.002, min(0.998, float(raw_prob)))
+        z_raw = _logit(bounded)
         z_center = _logit(cls.GEMINI_CAL_CENTER)
         return _sigmoid(cls.GEMINI_CAL_SLOPE * (z_raw - z_center))
 
@@ -575,7 +577,7 @@ class ClinicalEnsemble:
         gemini_weight: float = 0.20,
         dicom_view: str | None = None,
     ) -> dict[str, Any]:
-        """Fuse 4-backbone calibrated logits with projection-aware CTR & Gemini Decision 1."""
+        """Fuse 4-backbone calibrated logits with projection-aware CTR & Gemini Decision 2."""
         backbone_cal_logits = vision_bundle["backbone_cal_logits"]
         backbone_cal_probs = vision_bundle["backbone_cal_probs"]
         anatomy = dict(vision_bundle.get("anatomy") or {})
@@ -584,7 +586,7 @@ class ClinicalEnsemble:
         gem_raw_scores: dict[str, float] = gemini_decision.get("pathology_scores", {}) if gemini_active else {}
         gem_confs: dict[str, float] = gemini_decision.get("pathology_confidences", {}) if gemini_active else {}
 
-        # Projection resolution priority: explicit DICOM ViewPosition tag (AP/PA) -> Gemini Decision 1 -> PA default
+        # Projection resolution priority: explicit DICOM ViewPosition tag (AP/PA) -> Gemini Decision 2 -> PA default
         dicom_v = (dicom_view or "").strip().upper()
         if dicom_v in ("AP", "AP_PORTABLE", "PA", "PA_UPRIGHT", "LATERAL"):
             proj_view = "AP_PORTABLE" if dicom_v.startswith("AP") else ("PA_UPRIGHT" if dicom_v.startswith("PA") else dicom_v)
@@ -695,7 +697,7 @@ class ClinicalEnsemble:
             meta_bal_logits = np.log(np.clip(cal_risk_probs, 1e-5, 1.0 - 1e-5) / np.clip(1.0 - cal_risk_probs, 1e-5, 1.0 - 1e-5)) - np.log(thrs_f1 / (1.0 - thrs_f1))
             conformal_band = meta_art.get("conformal_band_90")
 
-        # Stage 3: Domain-Generalizing Residual Fusion + Gemini Decision 1 + Split-Conformal Selective Gate
+        # Stage 3: Domain-Generalizing Residual Fusion + Gemini Decision 2 + Split-Conformal Selective Gate
         for c_idx, p in enumerate(PATHOLOGIES):
             cal_vals = list(cal_vals_by_p[p])
             breakdown = dict(breakdown_by_p[p])
@@ -721,7 +723,7 @@ class ClinicalEnsemble:
             cnn_prob = _sigmoid(cnn_logit)
             epistemic_std = float(np.std(cal_vals)) if len(cal_vals) > 1 else 0.02
 
-            # Quality- & Uncertainty-Gated Log-Odds Fusion with Platt-Calibrated Gemini Decision 1
+            # Quality- & Uncertainty-Gated Log-Odds Fusion with Platt-Calibrated Gemini Decision 2
             final_prob = cnn_prob
             gem_cal_prob: float | None = None
             if gemini_active and p in gem_raw_scores:
@@ -731,7 +733,7 @@ class ClinicalEnsemble:
                 base_w = min(0.28, max(0.08, gemini_weight * 0.68))
                 eff_w = max(0.10, min(0.38, (base_w + 0.45 * epistemic_std + ood_boost) * (0.7 + 0.3 * gem_conf)))
                 final_prob = _sigmoid((1.0 - eff_w) * cnn_logit + eff_w * _logit(gem_cal_prob))
-                breakdown["gemini_decision_1"] = round(gem_cal_prob, 4)
+                breakdown["gemini_decision_2"] = round(gem_cal_prob, 4)
                 epistemic_std = float(np.std(cal_vals + [gem_cal_prob]))
 
             final_prob = round(max(0.001, min(0.999, final_prob)), 4)
@@ -787,7 +789,7 @@ class ClinicalEnsemble:
         gemini_weight: float = 0.20,
         dicom_view: str | None = None,
     ) -> dict[str, Any]:
-        """Run 4-backbone FP16 transfer ensemble + non-chiral TTA + PSPNet + Gemini Decision 1 fusion."""
+        """Run 4-backbone FP16 transfer ensemble + non-chiral TTA + PSPNet + Gemini Decision 2 fusion."""
         vision_bundle = self.predict_vision(
             pil_img=pil_img,
             image_size=image_size,
@@ -795,7 +797,7 @@ class ClinicalEnsemble:
             run_segmentation=run_segmentation,
         )
 
-        # Collect in-flight Gemini Decision 1 future AFTER GPU CNN + PSPNet already finished!
+        # Collect in-flight Gemini Decision 2 future AFTER GPU CNN + PSPNet already finished!
         if gemini_decision is None and gemini_decision_future is not None:
             try:
                 gemini_decision = gemini_decision_future.result(timeout=12.0)

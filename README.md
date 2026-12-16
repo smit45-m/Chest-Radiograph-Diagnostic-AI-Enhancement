@@ -7,7 +7,7 @@
 ![PyTorch](https://img.shields.io/badge/PyTorch-2.2+_CUDA_FP16-EE4C2C?style=flat&logo=pytorch&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.110+_NDJSON_Streaming-009688?style=flat&logo=fastapi&logoColor=white)
 ![React 19 + Vite](https://img.shields.io/badge/React_19-TypeScript_+_Vite_6_+_Tailwind_v4-22d3ee?style=flat&logo=react&logoColor=white)
-![RAD-DINO + Gemini](https://img.shields.io/badge/Vision-RAD--DINO_ViT_+_Gemini_Decision_1-38bdf8?style=flat)
+![RAD-DINO + Gemini](https://img.shields.io/badge/Vision-RAD--DINO_ViT_+_Gemini_Decision_2-38bdf8?style=flat)
 ![AWS Docker](https://img.shields.io/badge/Deployed-AWS_EC2_+_Docker-FF9900?style=flat&logo=amazonaws&logoColor=white)
 ![Tests: 41 Passed](https://img.shields.io/badge/Pytest-41%2F41_Passing-10b981?style=flat)
 ![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
@@ -19,7 +19,7 @@
 > - **Live Evaluation Metrics & NIH Study JSON**: [https://representations-textiles-mug-replied.trycloudflare.com/api/v1/evaluations](https://representations-textiles-mug-replied.trycloudflare.com/api/v1/evaluations)
 > - **Source Code**: [https://github.com/smit45-m/Chest-Radiograph-Diagnostic-AI-Enhancement](https://github.com/smit45-m/Chest-Radiograph-Diagnostic-AI-Enhancement)
 
-Production-grade multi-pathology chest radiograph diagnostic platform combining a **5-Vision Cross-Architecture Ensemble** (`4` multi-hospital transfer CNNs + **Microsoft RAD-DINO ViT-Base 518px** on GPU), a **Leak-Free 5-Fold Patient-Grouped OOF Cross-Pathology & Biometry Residual Meta-Calibrator**, **Split-Conformal Selective Clinical Abstention**, **ChestX-Det PSPNet Quantitative Anatomy (Projection-Aware AP/PA CTR)**, **Single-Pass Multi-Class Grad-CAM++ Localization**, **Google Gemini Decision 1 (`0` output tokens)** multimodal fusion, **Gemini Flash ACR/RSNA Report & Live Attending Dictation Synthesis**, a **Persistent Per-User SQLite Clinical Database**, and a **6-Page Calm-Precision React 19 + TypeScript PACS Workstation**.
+Production-grade multi-pathology chest radiograph diagnostic platform combining a **5-Vision Cross-Architecture Ensemble** (`4` multi-hospital transfer CNNs + **Microsoft RAD-DINO ViT-Base 518px** on GPU), a **Leak-Free 5-Fold Patient-Grouped OOF Cross-Pathology & Biometry Residual Meta-Calibrator**, **Split-Conformal Selective Clinical Abstention**, **ChestX-Det PSPNet Quantitative Anatomy (Projection-Aware AP/PA CTR)**, **Single-Pass Multi-Class Grad-CAM++ Localization**, **Google Gemini Decision 2 (`0` output tokens)** multimodal fusion, **Gemini Flash ACR/RSNA Report & Live Attending Dictation Synthesis**, a **Persistent Per-User SQLite Clinical Database**, and a **6-Page Calm-Precision React 19 + TypeScript PACS Workstation**.
 
 ---
 
@@ -32,7 +32,7 @@ Production-grade multi-pathology chest radiograph diagnostic platform combining 
 | **Split-Conformal Selective Clinical Gate** | OOF-calibrated clinical abstention (`AUTO_POSITIVE \| AUTO_NEGATIVE \| DEFER_RADIOLOGIST`) paired with population-prevalence `calibrated_risk` and `High-Conf` / `Verify` badges in Scan Studio | **`98.9%` Accuracy & `99.4%` NPV** on confident multi-label auto-calls; **`100.0%` Recall / `100.0%` NPV / `92.3%` F1** on study-level abnormal triage |
 | **Projection-Aware Anatomy (PSPNet)** | `ChestX-Det PSPNet` 512×512 lung, heart, aorta & mediastinum segmentation with automatic **PA Upright (`≥0.53`) vs AP Portable (`≥0.58`)** magnification-adjusted CTR cutoffs | Eliminates false AP portable cardiomegaly alerts while displaying interactive contour overlays & longitudinal CTR trends |
 | **Single-Pass Multi-Class Grad-CAM++** | `GradCAMPlusPlus.generate_multi()` computes heatmaps for all positive pathologies in **1 forward pass** with pathology-aware lung zone mapping & soft thoracic masking | **`2.5×` faster** (`377.5 ms → 51–151 ms`), accurate lung-zone localization (no false mediastinal default on pulmonary opacities) |
-| **Gemini Decision 1 + Flash AI Reports** | Pooled keep-alive `httpx.Client` + model circuit breaker (`gemini-decision-1` closed-set `0` output tokens + `gemini-3.5-flash-lite` structured ACR/RSNA monograph, spoken **attending dictation transcript**, guidelines & grounded Copilot; Groq/OpenAI/xAI/ACR fallbacks) | **`4.2×` faster** report synthesis (`34.5s → 5.9–8.1s`), **`2.0×` faster** Decision 1 (`1.89s → 0.83s`), `6/6` live transcripts |
+| **Gemini Decision 2 + Flash AI Reports** | Pooled keep-alive `httpx.Client` + model circuit breaker (`gemini-decision-2` closed-set `0` output tokens, full `[0, 1]` `noul` probabilities & spread-aware `score` confidence + `gemini-3.5-flash-lite` structured ACR/RSNA monograph, spoken **attending dictation transcript**, guidelines & grounded Copilot; Groq/OpenAI/xAI/ACR fallbacks) | **`4.2×` faster** report synthesis (`34.5s → 5.9–8.1s`), low-latency Decisions API (`0` output tokens), `6/6` live transcripts |
 | **High-Velocity Streaming Backend** | Two-level SHA-256 LRU cache (`<15 ms` warm hits), **NDJSON progressive streaming** (`POST /api/v1/predict/stream`), stream-safe `GZipMiddleware`, immutable asset caching, and non-blocking `asyncio.to_thread` SQLite routes | Instant sample switching, non-blocking lightbox during AI synthesis, zero event-loop stalls |
 | **Persistent Per-User SQLite Clinical DB** | WAL-mode SQLite (`users`, `studies`, `copilot_messages`) with full CRUD, auto-archiving per scan, longitudinal CTR history, editable AI dictation transcripts, Web Speech audio readout & digital physician sign-off | Persistent patient database synced seamlessly between Scan Studio, Report & Records |
 | **6-Page Calm-Precision React 19 UI** | Rebuilt from scratch in **React 19 + TypeScript + Vite 6 + Tailwind v4** with route-level `React.lazy()` code splitting, Darkroom/Alabaster themes, Clinical Operating Modes (`Screening 35%`, `Balanced 50%`, `High-Spec 62%`), Split-Compare (`C`), 2.5× Loupe (`L`), mm Caliper (`M`), Raw Peek (`Space`), & `Ctrl+K` Command Palette | Clean, clutter-free clinical workflow across desktop & mobile |
@@ -48,10 +48,10 @@ flowchart TD
     API --> CNN["4-Backbone Transfer CNNs (FP16 Zero-Stall + Non-Chiral TTA)\nDenseNet-121 All · NIH-14 · PadChest 160k · ResNet-50 512px"]
     API --> RAD["Microsoft RAD-DINO ViT-Base 518px\n(838k CXRs · Auto-Active on CUDA GPU)"]
     API --> PSP["ChestX-Det PSPNet 512px\n(Lungs, Heart, Aorta, Projection-Aware PA/AP CTR)"]
-    API --> GD1["Google Gemini Decision 1\n(18 Closed-Set Clinical Questions · 0 Output Tokens)"]
+    API --> GD2["Google Gemini Decision 2\n(18 Closed-Set Clinical Questions · 0 Output Tokens)"]
 
     CNN & RAD & PSP --> META["OOF Co-Occurrence & Biometry Meta-Calibrator\n+ Domain-Generalizing Residual Blend"]
-    META & GD1 --> GATE["Calibrated Consensus + Split-Conformal Abstention Gate\n(AUTO_POSITIVE | AUTO_NEGATIVE | DEFER_RADIOLOGIST)"]
+    META & GD2 --> GATE["Calibrated Consensus + Split-Conformal Abstention Gate\n(AUTO_POSITIVE | AUTO_NEGATIVE | DEFER_RADIOLOGIST)"]
     CNN & PSP --> CAM["Single-Pass Multi-Class Grad-CAM++\n(Pathology-Aware Lung Zones + RGBA Overlays)"]
 
     GATE & CAM & PSP --> REP["Gemini Flash Multimodal ACR Report,\nAttending Dictation Transcript & Copilot"]
@@ -88,7 +88,7 @@ Trained strictly via **5-fold `GroupKFold` by `patient_id`** (`2,400` train/val 
 | **Specificity / Precision / Recall / F1-Score** | **97.33%** / **75.00%** / **66.67%** / **0.7059** |
 | **Micro ROC-AUC / Macro ROC-AUC / Brier Error** | **0.8726** / **0.8500** / **0.0681** |
 | **Core GPU Vision (4 CNNs + RAD-DINO ViT-518 + PSPNet + Grad-CAM++)** | **648.2 ms** (`Grad-CAM++: 51.5 ms`) |
-| **Gemini Decision 1 Latency / Active Rate** | **832.6 ms** (`6/6` active, `0` output tokens) |
+| **Gemini Decision 2 (Decisions API) Latency / Active Rate** | **832.6 ms** baseline (`6/6` active, `0` output tokens; re-run `run_full_evaluation.py` to refresh Decision 2 timings) |
 | **Gemini 3.5 Flash-Lite Report & Dictation Latency / Live Rate** | **5.86 s** (`6/6` real condition-specific transcripts) |
 | **Repeat / Sample Switch (SHA-256 LRU Cache)** | **`<15 ms`** |
 
@@ -124,7 +124,7 @@ cxr-diagnostic/
 │   │   ├── densenet.py              # ThoracicTransferModel (GeM, MSD) & TemperatureScaler
 │   │   └── losses.py                # AsymmetricLossMultiLabel (ASL) & Focal Loss
 │   ├── interpret/gradcam.py         # Single-pass multi-class Grad-CAM++, lung-zone mapping & RGBA heatmaps
-│   ├── ai/gemini_engine.py          # Pooled httpx client, circuit breaker, Gemini Decision 1 & Interactions API
+│   ├── ai/gemini_engine.py          # Pooled httpx client, circuit breaker, Gemini Decision 2 & Interactions API
 │   ├── db/store.py                  # Thread-safe WAL-mode SQLite clinical repository
 │   └── serving/
 │       ├── pipeline.py              # End-to-end streaming & cached DiagnosisPipeline
@@ -211,7 +211,7 @@ docker run -d --name cxr-diagnostic -p 8000:8000 \
 
 - **Live HTTPS Endpoint**: **[https://representations-textiles-mug-replied.trycloudflare.com](https://representations-textiles-mug-replied.trycloudflare.com)**
 - **Infrastructure**: AWS EC2 (`ap-south-1`, `t3.small`, Ubuntu, `24 GB gp3` EBS + `4 GB` SSD swap), Amazon ECR (`cxr-diagnostic`), multi-stage Node 22 + Python 3.12 CPU-PyTorch Docker image, persistent host-mounted SQLite database (`/opt/app/data/cxr_clinical.db`) & TorchXRayVision weight cache (`/opt/app/xrv`), exposed securely over TLS via a systemd **Cloudflare Tunnel**.
-- **Resource-Aware Runtime**: On CPU instances (`t3.small`), `CXR_ENABLE_RADDINO=auto` automatically runs the 4 transfer CNNs + `13.7 KB` OOF Co-Occurrence & Biometry Meta-Calibrator + Split-Conformal Gates + PSPNet + Gemini Decision 1 within a 2 GB RAM budget; on CUDA GPUs, Microsoft RAD-DINO ViT-Base 518px activates automatically.
+- **Resource-Aware Runtime**: On CPU instances (`t3.small`), `CXR_ENABLE_RADDINO=auto` automatically runs the 4 transfer CNNs + `13.7 KB` OOF Co-Occurrence & Biometry Meta-Calibrator + Split-Conformal Gates + PSPNet + Gemini Decision 2 within a 2 GB RAM budget; on CUDA GPUs, Microsoft RAD-DINO ViT-Base 518px activates automatically.
 
 ---
 
@@ -220,13 +220,13 @@ docker run -d --name cxr-diagnostic -p 8000:8000 \
 | Endpoint | Method | Description |
 |---|---|---|
 | `/api/v1/health` | `GET` | Compute device, active backbones, PSPNet, Gemini & batcher status |
-| `/api/v1/predict` | `POST` | Full multi-vision consensus, conformal decision, PSPNet CTR, Grad-CAM++, Gemini Decision 1 & ACR report |
+| `/api/v1/predict` | `POST` | Full multi-vision consensus, conformal decision, PSPNet CTR, Grad-CAM++, Gemini Decision 2 & ACR report |
 | `/api/v1/predict/stream` | `POST` | Progressive **NDJSON** stream (`vision → consensus → complete`) for zero-stall UI updates |
 | `/api/v1/predict/batch` | `POST` | Concurrent multi-study STAT-first triage worklist prioritization |
 | `/api/v1/predict/heatmap` | `POST` | On-demand single-pathology Grad-CAM++ localization with selectable colormap |
 | `/api/v1/report/synthesize` | `POST` | Re-synthesize ACR/RSNA report & dictation transcript with updated patient context |
 | `/api/v1/copilot/chat` | `POST` | Context-grounded Gemini Flash thoracic radiology Q&A (auto-persisted to SQLite) |
-| `/api/v1/ai/config` | `GET / POST` | Inspect or update runtime Gemini/Groq API key, model & Decision 1 fusion weight |
+| `/api/v1/ai/config` | `GET / POST` | Inspect or update runtime Gemini/Groq API key, model & Decision 2 fusion weight |
 | `/api/v1/users` | `GET / POST` | List or create persistent patient records in SQLite |
 | `/api/v1/users/{id}` | `GET / PATCH / DELETE` | Retrieve patient detail + longitudinal CTR history, update profile, or cascade-delete |
 | `/api/v1/studies/{id}` | `GET / PATCH / DELETE` | Load archived study + transcript, save physician edits/sign-off, or delete |
